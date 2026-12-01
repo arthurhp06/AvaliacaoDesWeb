@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Controle de Estoque</title>
+  <link rel="stylesheet" href="styles/estilo.css">
+</head>
+<body>
+  <header>
+    <h1>Controle de Estoque</h1>
+    <p>Movimentações de entrada e saída de produtos</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <h2 id="titulo-form">Nova movimentação</h2>
+      <form id="form">
+        <input type="hidden" id="id">
+        <label>Produto
+          <input type="text" id="produto" required>
+        </label>
+        <label>Tipo
+          <select id="tipo">
+            <option value="E">Entrada</option>
+            <option value="S">Saída</option>
+          </select>
+        </label>
+        <label>Quantidade
+          <input type="number" id="quantidade" min="1" required>
+        </label>
+        <label>Responsável
+          <input type="text" id="responsavel" required>
+        </label>
+        <div class="botoes">
+          <button type="submit" id="salvar">Salvar</button>
+          <button type="button" id="cancelar" class="secundario">Cancelar</button>
+        </div>
+      </form>
+      <p id="mensagem"></p>
+    </section>
+
+    <section class="card">
+      <h2>Movimentações</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Produto</th>
+            <th>Tipo</th>
+            <th>Qtd</th>
+            <th>Responsável</th>
+            <th>Ações</th>
+          </tr>
+        </thead>
+        <tbody id="lista"></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="scripts/index.js"></script>
+</body>
+</html>
