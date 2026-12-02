@@ -8,7 +8,7 @@ app.use(express.json())
 
 function validar(body) {
   const { produto, tipo, quantidade, responsavel } = body
-  if (!produto || !responsavel) return 'produto e responsavel sao obrigatorios'
+  if (!produto || !produto.trim() || !responsavel) return 'produto e responsavel sao obrigatorios'
   if (tipo !== 'E' && tipo !== 'S') return 'tipo deve ser E ou S'
   if (!Number.isInteger(Number(quantidade)) || Number(quantidade) <= 0) return 'quantidade invalida'
   return null
@@ -16,7 +16,7 @@ function validar(body) {
 
 function montar(body) {
   return {
-    produto: body.produto,
+    produto: body.produto.trim(),
     tipo: body.tipo,
     quantidade: Number(body.quantidade),
     responsavel: body.responsavel
@@ -25,6 +25,10 @@ function montar(body) {
 
 app.get('/movimentacoes', (req, res) => {
   res.json(repo.listar())
+})
+
+app.get('/saldos', (req, res) => {
+  res.json(repo.saldos())
 })
 
 app.get('/movimentacoes/:id', (req, res) => {
@@ -36,20 +40,26 @@ app.get('/movimentacoes/:id', (req, res) => {
 app.post('/movimentacoes', (req, res) => {
   const erro = validar(req.body)
   if (erro) return res.status(400).json({ erro })
-  res.status(201).json(repo.criar(montar(req.body)))
+  const r = repo.criar(montar(req.body))
+  if (r.erro) return res.status(400).json({ erro: r.erro })
+  res.status(201).json(r.item)
 })
 
 app.put('/movimentacoes/:id', (req, res) => {
   const erro = validar(req.body)
   if (erro) return res.status(400).json({ erro })
-  const item = repo.atualizar(Number(req.params.id), montar(req.body))
-  if (!item) return res.status(404).json({ erro: 'nao encontrado' })
-  res.json(item)
+  const r = repo.atualizar(Number(req.params.id), montar(req.body))
+  if (!r) return res.status(404).json({ erro: 'nao encontrado' })
+  if (r.erro) return res.status(400).json({ erro: r.erro })
+  res.json(r.item)
 })
 
 app.delete('/movimentacoes/:id', (req, res) => {
-  if (!repo.remover(Number(req.params.id))) return res.status(404).json({ erro: 'nao encontrado' })
+  const r = repo.remover(Number(req.params.id))
+  if (!r) return res.status(404).json({ erro: 'nao encontrado' })
+  if (r.erro) return res.status(400).json({ erro: r.erro })
   res.status(204).end()
 })
 
-app.listen(3000, () => console.log('api rodando em http://localhost:3000'))
+const porta = process.env.PORT || 3000
+app.listen(porta, () => console.log('api rodando em http://localhost:' + porta))
