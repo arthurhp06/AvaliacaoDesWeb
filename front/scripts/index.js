@@ -13,10 +13,28 @@ function mostrar(texto, cor) {
   setTimeout(() => mensagem.textContent = '', 3000)
 }
 
+async function carregarSaldos() {
+  const resp = await fetch('http://localhost:3000/saldos')
+  const dados = await resp.json()
+  const tbody = document.getElementById('saldos')
+  if (dados.length === 0) {
+    tbody.innerHTML = '<tr><td colspan="4">Nenhum produto em estoque</td></tr>'
+    return
+  }
+  tbody.innerHTML = dados.map(s => `
+    <tr>
+      <td>${s.produto}</td>
+      <td>${s.entradas}</td>
+      <td>${s.saidas}</td>
+      <td><strong>${s.saldo}</strong></td>
+    </tr>`).join('')
+}
+
 async function carregar() {
   try {
     const resp = await fetch(API)
     const dados = await resp.json()
+    carregarSaldos()
     lista.innerHTML = ''
     if (dados.length === 0) {
       lista.innerHTML = '<tr><td colspan="6">Nenhuma movimentação cadastrada</td></tr>'
@@ -74,7 +92,11 @@ async function editar(id) {
 
 async function excluir(id) {
   if (!confirm('deseja excluir essa movimentação?')) return
-  await fetch(`${API}/${id}`, { method: 'DELETE' })
+  const resp = await fetch(`${API}/${id}`, { method: 'DELETE' })
+  if (!resp.ok) {
+    const erro = await resp.json()
+    return mostrar(erro.erro, 'red')
+  }
   mostrar('movimentação excluída', 'green')
   carregar()
 }
